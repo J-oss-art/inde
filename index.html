@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gran Rifa - Sorteos Transparentes desde Bulnes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+    
+    <!-- Mercado Pago SDK -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e40af;
+            --primary-red: #dc2626;
+            --primary-yellow: #fbbf24;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-light: #f1f5f9;
+            --text-gray: #cbd5e1;
+            --border: #334155;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* ============================================
+           NAVIGATION
+        ============================================ */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 3px solid var(--primary-yellow);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary-red);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: var(--primary-yellow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: var(--primary-yellow);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+
+        .cart-count {
+            background: white;
+            color: var(--primary-red);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 900;
+        }
+
+        /* ============================================
+           HERO SECTION
+        ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 5% 4rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .hero-text .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .hero-text .price-highlight {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border: 2px solid var(--primary-yellow);
+        }
+
+        .hero-text .price-highlight h3 {
+            color: var(--primary-yellow);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-text .price-highlight p {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .hero-prizes {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .prize-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prize-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .prize-card:hover::before {
+            left: 100%;
+        }
+
+        .prize-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.2);
+        }
+
+        .prize-card.featured {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 10px 40px rgba(220, 38, 38, 0.3);
+        }
+
+        .prize-img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .prize-card h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--primary-yellow);
+        }
+
+        .prize-card p {
+            font-size: 1rem;
+            color: var(--text-gray);
+        }
+
+        .prize-card.featured p {
+            color: white;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(220, 38, 38, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-yellow);
+            border: 2px solid var(--primary-yellow);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            transform: translateY(-3px);
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1000;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(37, 211, 102, 0.6);
+        }
+
+        /* ============================================
+           COUNTDOWN SECTION
+        ============================================ */
+        .countdown-section {
+            padding: 4rem 5%;
+            background: var(--card-bg);
+            border-top: 3px solid var(--primary-yellow);
+            border-bottom: 3px solid var(--primary-yellow);
+        }
+
+        .countdown-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .countdown-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            color: var(--primary-yellow);
+        }
+
+        .countdown-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 3rem;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: var(--dark-bg);
+            border: 2px solid var(--primary-yellow);
+            border-radius: 15px;
+            padding: 2rem 2.5rem;
+            min-width: 140px;
+        }
+
+        .countdown-item .number {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--primary-red);
+            line-height: 1;
+        }
+
+        .countdown-item .label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        /* ============================================
+           PRIZES SECTION
+        ============================================ */
+        .prizes-section {
+            padding: 5rem 5%;
+            background: var(--dark-bg);
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 4rem;
+        }
+
+        .prizes-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .prize-box {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prize-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.05), transparent);
+            transition: left 0.7s;
+        }
+
+        .prize-box:hover::after {
+            left: 100%;
+        }
+
+        .prize-box:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 15px 40px rgba(251, 191, 36, 0.2);
+        }
+
+        .prize-box.mega {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            border-color: var(--primary-yellow);
+        }
+
+        .prize-box img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .prize-box h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            color: var(--primary-yellow);
+        }
+
+        .prize-box p {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        .prize-box.mega p {
+            color: white;
+        }
+
+        /* ============================================
+           NUMBERS SECTION
+        ============================================ */
+        .numbers-section {
+            padding: 5rem 5%;
+            background: var(--card-bg);
+        }
+
+        .numbers-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .price-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .price-option {
+            background: var(--dark-bg);
+            border: 3px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .price-option:hover {
+            border-color: var(--primary-yellow);
+            transform: scale(1.05);
+        }
+
+        .price-option.special {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            border-color: var(--primary-yellow);
+        }
+
+        .price-option h3 {
+            font-size: 2rem;
+            color: var(--primary-yellow);
+            margin-bottom: 0.5rem;
+        }
+
+        .price-option .price {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-option p {
+            color: var(--text-gray);
+            font-size: 1rem;
+        }
+
+        .price-option.special p {
+            color: white;
+        }
+
+        .progress-bar-container {
+            background: var(--dark-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 2px solid var(--border);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .progress-info h3 {
+            font-size: 1.5rem;
+            color: var(--text-light);
+        }
+
+        .progress-info span {
+            font-size: 1.2rem;
+            color: var(--primary-yellow);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--primary-yellow) 100%);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+        }
+
+        .progress-fill span {
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 600;
+        }
+
+        .legend-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .legend-icon img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .number-btn {
+            aspect-ratio: 1;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            gap: 0.3rem;
+        }
+
+        .number-btn .icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 0.2rem;
+        }
+
+        .number-btn.available:hover {
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            border-color: var(--primary-yellow);
+            transform: scale(1.1);
+        }
+
+        .number-btn.selected {
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            border-color: var(--primary-yellow);
+            transform: scale(1.05);
+        }
+
+        .number-btn.sold {
+            background: var(--border);
+            color: #64748b;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* ============================================
+           CART MODAL
+        ============================================ */
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: -500px;
+            width: 500px;
+            max-width: 90%;
+            height: 100vh;
+            background: var(--card-bg);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-modal.active {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 2rem;
+            background: var(--dark-bg);
+            border-bottom: 2px solid var(--primary-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary-yellow);
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s;
+        }
+
+        .close-cart:hover {
+            color: var(--primary-red);
+        }
+
+        .cart-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .cart-item {
+            background: var(--dark-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .cart-item-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-yellow);
+        }
+
+        .cart-item-price {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+        }
+
+        .remove-item {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .remove-item:hover {
+            background: #b91c1c;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-gray);
+        }
+
+        .cart-footer {
+            padding: 2rem;
+            background: var(--dark-bg);
+            border-top: 2px solid var(--border);
+        }
+
+        .cart-summary {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .cart-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .cart-summary-row.total {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-yellow);
+            border-top: 2px solid var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .checkout-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkout-btn {
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .checkout-btn.primary {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .checkout-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .checkout-btn.secondary {
+            background: #25D366;
+            color: white;
+        }
+
+        .checkout-btn.secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        /* ============================================
+           HOW IT WORKS
+        ============================================ */
+        .how-section {
+            padding: 5rem 5%;
+            background: var(--dark-bg);
+        }
+
+        .how-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .how-step {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .how-step:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-yellow);
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, #ef4444 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .how-step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-yellow);
+        }
+
+        .how-step p {
+            color: var(--text-gray);
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           FAQ SECTION
+        ============================================ */
+        .faq-section {
+            padding: 5rem 5%;
+            background: var(--card-bg);
+        }
+
+        .faq-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--dark-bg);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faq-item.active {
+            border-color: var(--primary-yellow);
+        }
+
+        .faq-question {
+            padding: 1.5rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .faq-question:hover {
+            color: var(--primary-yellow);
+        }
+
+        .faq-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+        }
+
+        .faq-answer-content {
+            padding: 0 2rem 2rem;
+            color: var(--text-gray);
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        footer {
+            background: var(--dark-bg);
+            padding: 3rem 5%;
+            border-top: 3px solid var(--primary-yellow);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-section h3 {
+            color: var(--primary-yellow);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-gray);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-yellow);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-gray);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            background: var(--primary-yellow);
+            border-color: var(--primary-yellow);
+            color: var(--dark-bg);
+            transform: translateY(-3px);
+        }
+
+        /* ============================================
+           LOADING OVERLAY
+        ============================================ */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--border);
+            border-top-color: var(--primary-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-text h2 {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .numbers-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+
+            .countdown {
+                gap: 1rem;
+            }
+
+            .countdown-item {
+                padding: 1.5rem 1.5rem;
+                min-width: 100px;
+            }
+
+            .countdown-item .number {
+                font-size: 2.5rem;
+            }
+
+            .cart-modal {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+         NAVIGATION
+    ============================================ -->
+    <nav>
+        <div class="logo">GRAN <span>RIFA</span></div>
+        <ul class="nav-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#premios">Premios</a></li>
+            <li><a href="#numeros">Números</a></li>
+            <li><a href="#como-participar">Cómo Participar</a></li>
+            <li><a href="#faq">Preguntas</a></li>
+        </ul>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 Mi Carrito
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </nav>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/56958064515?text=¡Hola!%20Tengo%20una%20consulta%20sobre%20Gran%20Rifa" class="whatsapp-float" target="_blank">
+        💬
+    </a>
+
+    <!-- ============================================
+         HERO SECTION
+    ============================================ -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>¡TU OPORTUNIDAD DE GANAR EN GRANDE!</h1>
+                <h2>Sorteos Transparentes desde Bulnes para todo Chile</h2>
+                <p class="subtitle">
+                    Participa en nuestra <strong>Gran Rifa</strong> y llévate increíbles premios. 
+                    Solo <strong>50 números disponibles</strong> - ¡No te quedes fuera!
+                </p>
+                <div class="price-highlight">
+                    <h3>💰 PRECIO ESPECIAL</h3>
+                    <p>1 número: $3.500 | 2 números: $6.000</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.95rem;">¡Ahorra comprando 2!</p>
+                </div>
+                <div class="cta-buttons">
+                    <a href="#numeros" class="btn btn-primary">Ver Números Disponibles</a>
+                    <a href="https://wa.me/56958064515?text=¡Hola!%20Quiero%20participar%20en%20la%20Gran%20Rifa" class="btn btn-secondary">Contactar WhatsApp</a>
+                </div>
+            </div>
+            <div class="hero-prizes">
+                <div class="prize-card featured">
+                    <img src="2_MILLONES.jpg" alt="Premio Mayor" class="prize-img">
+                    <h3>🏆 PREMIO MAYOR</h3>
+                    <p>¡Millones en efectivo para cumplir todos tus sueños!</p>
+                </div>
+                <div class="prize-card">
+                    <img src="IPHONE_17_PRO_MAX.jpg" alt="iPhone 17 Pro Max" class="prize-img">
+                    <h3>📱 iPhone 17 Pro Max</h3>
+                    <p>La última tecnología en tus manos</p>
+                </div>
+                <div class="prize-card">
+                    <img src="PS5.jpg" alt="PlayStation 5" class="prize-img">
+                    <h3>🎮 PlayStation 5</h3>
+                    <p>Gaming de nueva generación</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         COUNTDOWN SECTION
+    ============================================ -->
+    <section class="countdown-section">
+        <div class="countdown-container">
+            <h2 class="countdown-title">⏰ EL SORTEO SE ACERCA</h2>
+            <p class="countdown-subtitle">Fecha del sorteo: 30 de Marzo, 2025 a las 20:00 hrs</p>
+            <div class="countdown">
+                <div class="countdown-item">
+                    <div class="number" id="days">00</div>
+                    <div class="label">Días</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number" id="hours">00</div>
+                    <div class="label">Horas</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number" id="minutes">00</div>
+                    <div class="label">Minutos</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number" id="seconds">00</div>
+                    <div class="label">Segundos</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         PRIZES SECTION
+    ============================================ -->
+    <section class="prizes-section" id="premios">
+        <h2 class="section-title">🎁 PREMIOS INCREÍBLES</h2>
+        <p class="section-subtitle">Estos son los premios que puedes ganar en nuestra Gran Rifa</p>
+        <div class="prizes-grid">
+            <div class="prize-box mega">
+                <img src="2_MILLONES.jpg" alt="Premio Mayor - Millones">
+                <h3>🏆 GRAN PREMIO</h3>
+                <p>¡MILLONES EN EFECTIVO! El premio que cambiará tu vida. Imagina todas las posibilidades.</p>
+            </div>
+            <div class="prize-box">
+                <img src="IPHONE_17_PRO_MAX.jpg" alt="iPhone 17 Pro Max">
+                <h3>📱 iPhone 17 Pro Max</h3>
+                <p>El smartphone más avanzado del mercado. Tecnología de punta en tus manos.</p>
+            </div>
+            <div class="prize-box">
+                <img src="PS5.jpg" alt="PlayStation 5">
+                <h3>🎮 PlayStation 5</h3>
+                <p>Consola de última generación con los mejores juegos. ¡La diversión está garantizada!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         NUMBERS SECTION
+    ============================================ -->
+    <section class="numbers-section" id="numeros">
+        <div class="numbers-container">
+            <h2 class="section-title">🎯 ELIGE TUS NÚMEROS DE LA SUERTE</h2>
+            <p class="section-subtitle">Solo 50 números disponibles - ¡Aprovecha nuestras ofertas!</p>
+
+            <div class="price-options">
+                <div class="price-option">
+                    <h3>1 Número</h3>
+                    <div class="price">$3.500</div>
+                    <p>Precio normal</p>
+                </div>
+                <div class="price-option special">
+                    <h3>2 Números</h3>
+                    <div class="price">$6.000</div>
+                    <p>¡Ahorra $1.000!</p>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-info">
+                    <h3>Números Vendidos</h3>
+                    <span><span id="soldCount">0</span> / 50</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%">
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: var(--dark-bg); border: 2px solid var(--border);">
+                        <img src="https://i.ibb.co/d0fJLZ1Y/ICONS-PERSONA.png" alt="Disponible">
+                    </div>
+                    <span>Disponible</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: var(--primary-yellow);">
+                        <img src="https://i.ibb.co/mCrctfj1/SELLECIONANDO.png" alt="Seleccionado">
+                    </div>
+                    <span>Seleccionado</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: var(--border); opacity: 0.5;">
+                        <img src="https://i.ibb.co/Wpqx3WNh/OCUPADO.png" alt="Ocupado">
+                    </div>
+                    <span>Ocupado</span>
+                </div>
+            </div>
+
+            <div class="numbers-grid" id="numbersGrid">
+                <!-- Los números se generan con JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         HOW IT WORKS
+    ============================================ -->
+    <section class="how-section" id="como-participar">
+        <h2 class="section-title">📋 ¿CÓMO PARTICIPAR?</h2>
+        <p class="section-subtitle">Sigue estos simples pasos y estarás participando</p>
+        <div class="how-grid">
+            <div class="how-step">
+                <div class="step-number">1</div>
+                <h3>Elige tus números</h3>
+                <p>Selecciona uno o más números de la suerte de nuestra tabla. 1 número: $3.500 | 2 números: $6.000</p>
+            </div>
+            <div class="how-step">
+                <div class="step-number">2</div>
+                <h3>Realiza el pago</h3>
+                <p>Paga de forma segura con Mercado Pago o contacta por WhatsApp al +56 9 5806 4515 para otras opciones.</p>
+            </div>
+            <div class="how-step">
+                <div class="step-number">3</div>
+                <h3>¡Listo para ganar!</h3>
+                <p>Recibirás confirmación y estarás participando en el sorteo del 30 de Marzo a las 20:00 hrs.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         FAQ SECTION
+    ============================================ -->
+    <section class="faq-section" id="faq">
+        <h2 class="section-title">❓ PREGUNTAS FRECUENTES</h2>
+        <p class="section-subtitle">Resolvemos tus dudas</p>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Cuándo es el sorteo?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        El sorteo se realizará el día <strong>30 de Marzo de 2025 a las 20:00 hrs</strong> en vivo a través de nuestras redes sociales. Será completamente transparente y todos podrán verlo en tiempo real.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Cómo puedo pagar?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        Aceptamos pagos a través de <strong>Mercado Pago</strong> (tarjetas de crédito, débito y transferencias). También puedes contactarnos por <strong>WhatsApp al +56 9 5806 4515</strong> para coordinar otras formas de pago.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Cuál es el precio?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        El precio es <strong>$3.500 por número</strong>, pero si compras <strong>2 números por $6.000</strong> te ahorras $1.000. ¡Mientras más números tengas, más oportunidades de ganar!
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Cuántos números puedo comprar?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        Puedes comprar <strong>todos los números que quieras</strong>. Mientras más números tengas, más oportunidades tienes de ganar. Solo hay 50 números en total, así que actúa rápido.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Cómo sé que el sorteo es legítimo?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        Somos una rifa <strong>100% transparente y legal</strong>. El sorteo se realizará en vivo, y puedes contactarnos en cualquier momento al <strong>+56 9 5806 4515</strong>. Estamos ubicados en <strong>Bulnes, Chile</strong> y operamos con total transparencia.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ¿Qué pasa si gano?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-content">
+                        Si ganas, te <strong>contactaremos inmediatamente</strong> después del sorteo al número que nos proporciones. Coordinaremos la entrega de tu premio de la forma más conveniente para ti. ¡Los premios se entregan sin excusas!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         FOOTER
+    ============================================ -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Gran Rifa</h3>
+                <p>Sorteos transparentes y legales desde Bulnes para todo Chile.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link">📘</a>
+                    <a href="#" class="social-link">📸</a>
+                    <a href="https://wa.me/56958064515" class="social-link" target="_blank">💬</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Contacto</h3>
+                <a href="https://wa.me/56958064515" target="_blank">📞 +56 9 5806 4515</a>
+                <p>📍 Bulnes, Región de Ñuble, Chile</p>
+            </div>
+            <div class="footer-section">
+                <h3>Información</h3>
+                <a href="#premios">Premios</a>
+                <a href="#numeros">Números Disponibles</a>
+                <a href="#como-participar">Cómo Participar</a>
+                <a href="#faq">Preguntas Frecuentes</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Gran Rifa. Todos los derechos reservados. Sorteo legal y transparente.</p>
+        </div>
+    </footer>
+
+    <!-- ============================================
+         CART MODAL
+    ============================================ -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h2>🛒 Mi Carrito</h2>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-body" id="cartItems">
+            <div class="cart-empty">
+                <p>Tu carrito está vacío</p>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Selecciona tus números de la suerte</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-summary" id="cartSummary" style="display: none;">
+                <div class="cart-summary-row">
+                    <span>Números:</span>
+                    <span id="totalNumbers">0</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Precio:</span>
+                    <span id="priceInfo">$0</span>
+                </div>
+                <div class="cart-summary-row total">
+                    <span>TOTAL:</span>
+                    <span id="totalPrice">$0</span>
+                </div>
+            </div>
+            <div class="checkout-buttons" id="checkoutButtons" style="display: none;">
+                <button class="checkout-btn primary" onclick="payWithMercadoPago()">
+                    💳 Pagar con Mercado Pago
+                </button>
+                <button class="checkout-btn secondary" onclick="sendToWhatsApp()">
+                    💬 Contactar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         LOADING OVERLAY
+    ============================================ -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT
+    ============================================ -->
+    <script>
+        // ============================================
+        // CONFIGURACIÓN
+        // ============================================
+        const CONFIG = {
+            pricePerNumber: 3500,
+            priceTwoNumbers: 6000,
+            whatsappNumber: '56958064515',
+            backendURL: 'https://tu-backend.com/api/create-preference'
+        };
+
+        // ============================================
+        // ESTADO GLOBAL
+        // ============================================
+        let numbersData = {};
+        let cart = [];
+
+        // ============================================
+        // INICIALIZAR NÚMEROS
+        // ============================================
+        function initializeNumbers() {
+            const savedData = localStorage.getItem('numbersData');
+            const savedCart = localStorage.getItem('cart');
+
+            if (savedData) {
+                numbersData = JSON.parse(savedData);
+            } else {
+                for (let i = 1; i <= 50; i++) {
+                    numbersData[i] = {
+                        available: true,
+                        owner: null
+                    };
+                }
+                saveData();
+            }
+
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+
+            updateProgress();
+            updateCartUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('numbersData', JSON.stringify(numbersData));
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        // ============================================
+        // CALCULAR PRECIO TOTAL
+        // ============================================
+        function calculateTotal() {
+            const count = cart.length;
+            if (count === 0) return 0;
+            
+            // Si tiene 2 o más números, aplicar precio especial
+            if (count >= 2) {
+                const pairs = Math.floor(count / 2);
+                const singles = count % 2;
+                return (pairs * CONFIG.priceTwoNumbers) + (singles * CONFIG.pricePerNumber);
+            }
+            
+            return count * CONFIG.pricePerNumber;
+        }
+
+        // ============================================
+        // GENERAR GRID DE NÚMEROS
+        // ============================================
+        function generateNumbersGrid() {
+            const grid = document.getElementById('numbersGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 50; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'number-btn';
+                
+                const icon = document.createElement('img');
+                icon.className = 'icon';
+                
+                const numberText = document.createElement('span');
+                numberText.textContent = i;
+
+                if (!numbersData[i].available) {
+                    btn.classList.add('sold');
+                    icon.src = 'https://i.ibb.co/Wpqx3WNh/OCUPADO.png';
+                    icon.alt = 'Ocupado';
+                } else if (cart.includes(i)) {
+                    btn.classList.add('selected');
+                    icon.src = 'https://i.ibb.co/mCrctfj1/SELLECIONANDO.png';
+                    icon.alt = 'Seleccionado';
+                    btn.onclick = () => toggleNumber(i);
+                } else {
+                    btn.classList.add('available');
+                    icon.src = 'https://i.ibb.co/d0fJLZ1Y/ICONS-PERSONA.png';
+                    icon.alt = 'Disponible';
+                    btn.onclick = () => toggleNumber(i);
+                }
+
+                btn.appendChild(icon);
+                btn.appendChild(numberText);
+                grid.appendChild(btn);
+            }
+
+            updateProgress();
+            updateCartUI();
+        }
+
+        // ============================================
+        // SELECCIONAR/DESELECCIONAR NÚMERO
+        // ============================================
+        function toggleNumber(number) {
+            if (!numbersData[number].available) {
+                alert('Este número ya está ocupado');
+                return;
+            }
+
+            const index = cart.indexOf(number);
+            if (index > -1) {
+                cart.splice(index, 1);
+            } else {
+                cart.push(number);
+            }
+
+            saveData();
+            generateNumbersGrid();
+        }
+
+        // ============================================
+        // ACTUALIZAR BARRA DE PROGRESO
+        // ============================================
+        function updateProgress() {
+            const total = 50;
+            const sold = Object.values(numbersData).filter(n => !n.available).length;
+            const percentage = Math.round((sold / total) * 100);
+
+            document.getElementById('soldCount').textContent = sold;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressPercent').textContent = percentage + '%';
+        }
+
+        // ============================================
+        // ACTUALIZAR UI DEL CARRITO
+        // ============================================
+        function updateCartUI() {
+            const cartCount = document.getElementById('cartCount');
+            const cartItems = document.getElementById('cartItems');
+            const cartSummary = document.getElementById('cartSummary');
+            const checkoutButtons = document.getElementById('checkoutButtons');
+            const totalNumbers = document.getElementById('totalNumbers');
+            const priceInfo = document.getElementById('priceInfo');
+            const totalPrice = document.getElementById('totalPrice');
+
+            cartCount.textContent = cart.length;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="cart-empty">
+                        <p>Tu carrito está vacío</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Selecciona tus números de la suerte</p>
+                    </div>
+                `;
+                cartSummary.style.display = 'none';
+                checkoutButtons.style.display = 'none';
+            } else {
+                cartItems.innerHTML = cart.sort((a, b) => a - b).map(number => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-number">N° ${number}</div>
+                            <div class="cart-item-price">$${CONFIG.pricePerNumber.toLocaleString('es-CL')}</div>
+                        </div>
+                        <button class="remove-item" onclick="removeFromCart(${number})">Eliminar</button>
+                    </div>
+                `).join('');
+
+                const total = calculateTotal();
+                totalNumbers.textContent = cart.length;
+                
+                // Mostrar información del precio
+                if (cart.length >= 2) {
+                    const pairs = Math.floor(cart.length / 2);
+                    const singles = cart.length % 2;
+                    let priceText = '';
+                    if (pairs > 0) priceText += `${pairs} par(es) × $6.000`;
+                    if (singles > 0) {
+                        if (priceText) priceText += ' + ';
+                        priceText += `${singles} × $3.500`;
+                    }
+                    priceInfo.textContent = priceText;
+                } else {
+                    priceInfo.textContent = `1 × $3.500`;
+                }
+                
+                totalPrice.textContent = '$' + total.toLocaleString('es-CL');
+                
+                cartSummary.style.display = 'block';
+                checkoutButtons.style.display = 'flex';
+            }
+        }
+
+        function removeFromCart(number) {
+            const index = cart.indexOf(number);
+            if (index > -1) {
+                cart.splice(index, 1);
+                saveData();
+                generateNumbersGrid();
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cartModal').classList.toggle('active');
+        }
+
+        // ============================================
+        // PAGAR CON MERCADO PAGO
+        // ============================================
+        async function payWithMercadoPago() {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch(CONFIG.backendURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        numbers: cart,
+                        total: calculateTotal()
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.init_point) {
+                    window.location.href = data.init_point;
+                } else {
+                    throw new Error('No se pudo crear la preferencia');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Hubo un error al procesar tu pago. Por favor, contacta por WhatsApp.');
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+
+        // ============================================
+        // ENVIAR A WHATSAPP
+        // ============================================
+        function sendToWhatsApp() {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+
+            const numbers = cart.sort((a, b) => a - b).join(', ');
+            const total = calculateTotal();
+            
+            const message = `¡Hola! Quiero comprar los siguientes números de Gran Rifa:
+
+📌 Números: ${numbers}
+💰 Total: $${total.toLocaleString('es-CL')} CLP
+
+¿Cómo puedo realizar el pago?`;
+
+            const whatsappURL = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappURL, '_blank');
+        }
+
+        // ============================================
+        // COUNTDOWN
+        // ============================================
+        function updateCountdown() {
+            const targetDate = new Date('2025-03-30T20:00:00-03:00').getTime();
+            
+            function update() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance < 0) {
+                    ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
+                        document.getElementById(id).textContent = '00';
+                    });
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            }
+
+            update();
+            setInterval(update, 1000);
+        }
+
+        // ============================================
+        // FAQ TOGGLE
+        // ============================================
+        function toggleFAQ(element) {
+            const faqItem = element.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            if (!isActive) {
+                faqItem.classList.add('active');
+            }
+        }
+
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ============================================
+        // INICIALIZAR AL CARGAR
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeNumbers();
+            generateNumbersGrid();
+            updateCountdown();
+        });
+
+    </script>
+
+</body>
+</html>
